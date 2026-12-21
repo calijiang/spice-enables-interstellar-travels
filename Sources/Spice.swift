@@ -24,12 +24,44 @@ final class WriterState: ObservableObject {
     }
 }
 
+struct SkySchedule: TimelineSchedule {
+    let start: Date
+    let seed: Double
+    let still: Bool
+
+    func eventStart(_ slot: Double) -> Double {
+        let n = sin(seed + slot * 73.9) * 43758.5453
+        return slot * 120 + 12 + (n - floor(n)) * 66
+    }
+
+    func entries(from date: Date, mode: TimelineScheduleMode) -> AnySequence<Date> {
+        AnySequence {
+            var next: Date? = date
+            return AnyIterator<Date> {
+                guard let frame = next else { return nil }
+                guard !still else { next = nil; return frame }
+                let t = frame.timeIntervalSince(start)
+                let slot = floor((t + 30) / 120)
+                let event = eventStart(slot)
+                // Skip directly to the next event, with a final frame to clear trails.
+                if t < 1.65 || (t >= event - 0.000001 && t < event + 3.25) {
+                    next = frame.addingTimeInterval(1.0 / 30)
+                } else {
+                    next = start.addingTimeInterval(t < event ? event : eventStart(slot + 1))
+                }
+                return frame
+            }
+        }
+    }
+}
+
 struct StarField: View {
     let start: Date
     let skySeed: Double
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
+        let schedule = SkySchedule(start: start, seed: skySeed, still: reduceMotion)
+        return TimelineView(schedule) { timeline in
             Canvas { context, size in
                 let elapsed = timeline.date.timeIntervalSince(start)
                 let warp = reduceMotion ? 0 : max(0, 1 - elapsed / 1.65)
@@ -41,8 +73,6 @@ struct StarField: View {
                     let depth = fract(sin(seed * 74.7 + 2) * 29831.13)
                     let x = u * size.width
                     let y = v * size.height
-                    let shimmer = reduceMotion ? 0 : 0.13 * sin(elapsed * (1.1 + u * 2) + seed)
-                        + 0.055 * sin(elapsed * (3 + v * 3) + seed * 5)
                     let point = CGPoint(x: x, y: y)
                     let radius = 0.45 + depth * 0.85
                     let color = Color(red: 0.70 + depth * 0.28, green: 0.80 + depth * 0.18, blue: 1)
@@ -53,21 +83,21 @@ struct StarField: View {
                         var line = Path(); line.move(to: tail); line.addLine(to: head)
                         context.stroke(line, with: .color(color.opacity(0.35 + depth*0.5)), lineWidth: radius)
                     } else {
-                        context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: radius, height: radius)), with: .color(color.opacity(0.26 + depth*0.55 + shimmer)))
+                        context.fill(Path(ellipseIn: CGRect(x: point.x, y: point.y, width: radius, height: radius)), with: .color(color.opacity(0.26 + depth*0.55)))
                     }
                 }
-                if !reduceMotion { meteors(&context, size, elapsed) }
+                if !reduceMotion { meteors(&context, size, elapsed, schedule) }
             }
         }.background(Color(red: 0.006, green: 0.009, blue: 0.023))
     }
     // One jittered event per two-minute interval, stable across editor redraws.
-    func meteors(_ context: inout GraphicsContext, _ size: CGSize, _ elapsed: Double) {
+    func meteors(_ context: inout GraphicsContext, _ size: CGSize, _ elapsed: Double, _ schedule: SkySchedule) {
         let slot = floor((elapsed + 30) / 120)
         func random(_ index: Double) -> Double {
             fract(sin(skySeed + slot * 73.9 + index * 17.3) * 43758.5453)
         }
-        let age = elapsed - (slot * 120 + 12 + random(0) * 66)
-        guard age >= 0, age < 4 else { return }
+        let age = elapsed - schedule.eventStart(slot)
+        guard age >= 0, age < 3.25 else { return }
         let count = random(1) < 0.3 ? (random(2) < 0.5 ? 2 : 3) : 1
         let direction = random(3) < 0.5 ? -1.0 : 1.0
         for i in 0..<count {
