@@ -1,2 +1,11 @@
-# spice-enables-interstellar-travels
-spice is a macos app that transports you into interstellar space to larp
+# Spice
+
+A native macOS writing app with a 1.65-second star warp entrance, a stationary twinkling sky with randomized shooting stars and occasional bursts roughly every two minutes, and a central 14 pt Bookerly plain-text editor (with serif fallbacks). Opens in macOS fullscreen.
+
+Open `Spice.app`, then click the central writing area. Typing hides the controls. Escape reveals them. Command-S saves UTF-8 plain text; Command-Shift-S saves a separate copy. The latest draft is recovered automatically on the next launch. Standard editing shortcuts work.
+
+The fullscreen button in the top right lets you return to a window. Command-Q quits. Reduce Motion skips the warp and sky animations.
+
+## Build on macOS
+
+With Apple's Command Line Tools installed, open Terminal in the downloaded project folder and run `zsh build.sh`. Open the resulting `Spice.app` in Finder. Bookerly is optional and isn't bundled.
