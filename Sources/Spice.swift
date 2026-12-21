@@ -106,13 +106,13 @@ struct Editor: NSViewRepresentable {
         text.drawsBackground = false
         text.textColor = NSColor(white: 0.91, alpha: 1)
         text.insertionPointColor = .white
-        text.font = NSFont(name: "Bookerly-Regular", size: 18)
+        text.font = NSFont(name: "Literata18pt-Regular", size: 18)
             ?? NSFont(name: "NotoSerif-Regular", size: 18)
             ?? NSFont(name: "LiberationSerif", size: 18)
             ?? NSFont(name: "Charter", size: 18)
         let paragraph = NSMutableParagraphStyle()
-        paragraph.minimumLineHeight = 24
-        paragraph.maximumLineHeight = 24
+        paragraph.minimumLineHeight = 26
+        paragraph.maximumLineHeight = 26
         text.defaultParagraphStyle = paragraph
         text.textStorage?.addAttribute(.paragraphStyle, value: paragraph,
                                        range: NSRange(location: 0, length: text.string.utf16.count))
@@ -187,6 +187,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var window: NSWindow!
     let state = WriterState()
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let fontURL = Bundle.main.url(forResource: "Literata_18pt-Regular", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil)
+        }
         NSApp.setActivationPolicy(.regular)
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 760), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         window.title = "Spice"
