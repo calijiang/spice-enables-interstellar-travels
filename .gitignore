@@ -1,0 +1,4 @@
+Spice.app/
+.DS_Store
+.build/
+*.txt
