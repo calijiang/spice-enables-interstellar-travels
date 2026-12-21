@@ -1,6 +1,6 @@
 # Spice
 
-A native macOS writing app with a 1.65-second star warp entrance, a stationary twinkling sky with randomized shooting stars and occasional bursts roughly every two minutes, and a central 14 pt Bookerly plain-text editor (with serif fallbacks). Opens in macOS fullscreen.
+A native macOS writing app with a 1.65-second star warp entrance, a stationary twinkling sky with randomized shooting stars and occasional bursts roughly every two minutes, and a central plain-text editor set in 18 pt Bookerly with 24 pt leading (with serif fallbacks). Opens in macOS fullscreen.
 
 Open `Spice.app`, then click the central writing area. Typing hides the controls. Escape reveals them. Command-S saves UTF-8 plain text; Command-Shift-S saves a separate copy. The latest draft is recovered automatically on the next launch. Standard editing shortcuts work.
 
