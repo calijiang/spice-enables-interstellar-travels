@@ -106,10 +106,17 @@ struct Editor: NSViewRepresentable {
         text.drawsBackground = false
         text.textColor = NSColor(white: 0.91, alpha: 1)
         text.insertionPointColor = .white
-        text.font = NSFont(name: "Bookerly-Regular", size: 14)
-            ?? NSFont(name: "NotoSerif-Regular", size: 14)
-            ?? NSFont(name: "LiberationSerif", size: 14)
-            ?? NSFont(name: "Charter", size: 14)
+        text.font = NSFont(name: "Bookerly-Regular", size: 18)
+            ?? NSFont(name: "NotoSerif-Regular", size: 18)
+            ?? NSFont(name: "LiberationSerif", size: 18)
+            ?? NSFont(name: "Charter", size: 18)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = 24
+        paragraph.maximumLineHeight = 24
+        text.defaultParagraphStyle = paragraph
+        text.textStorage?.addAttribute(.paragraphStyle, value: paragraph,
+                                       range: NSRange(location: 0, length: text.string.utf16.count))
+        text.typingAttributes[.paragraphStyle] = paragraph
         text.textContainerInset = NSSize(width: 20, height: 24)
         text.isVerticallyResizable = true
         text.isHorizontallyResizable = false
